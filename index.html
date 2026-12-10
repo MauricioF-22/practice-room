@@ -31,10 +31,10 @@ button,select,input,textarea{font:inherit;color:inherit}
 <body>
 
 <style>
-.top{background:linear-gradient(90deg,rgba(9,15,29,.94) 0%,rgba(11,22,48,.78) 38%,rgba(19,42,92,.45) 70%,rgba(29,63,134,.55) 100%),url(hero.jpg) center 36%/cover no-repeat,#0b1630;color:var(--sink)}
+.top{background:linear-gradient(90deg,rgba(9,15,29,.94) 0%,rgba(11,22,48,.78) 38%,rgba(19,42,92,.45) 70%,rgba(29,63,134,.55) 100%),var(--hero,none) center 36%/cover no-repeat,#0b1630;color:var(--sink)}
 .top .wrap{padding-block:clamp(28px,4vw,52px)!important}
 .top h1{text-shadow:0 2px 18px rgba(0,0,0,.6)}.top p{color:#c7d4ee!important;text-shadow:0 1px 10px rgba(0,0,0,.7)}
-@media(max-width:700px){.top{background:linear-gradient(180deg,rgba(9,15,29,.82),rgba(9,15,29,.72) 55%,rgba(9,15,29,.9)),url(hero.jpg) 50% 30%/cover no-repeat,#0b1630}}
+@media(max-width:700px){.top{background:linear-gradient(180deg,rgba(9,15,29,.82),rgba(9,15,29,.72) 55%,rgba(9,15,29,.9)),var(--hero,none) 50% 30%/cover no-repeat,#0b1630}}
 .top{position:relative;overflow:hidden}
 .top::after{display:none;content:"";position:absolute;right:-80px;top:-120px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(122,162,255,.28),rgba(122,162,255,0) 70%);pointer-events:none}
 .top .wrap{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 28px;padding-block:22px 22px}
@@ -268,7 +268,7 @@ details.imp textarea{width:100%;min-height:120px;font-family:"JetBrains Mono",mo
         <button type="button" id="setBtn" class="setb" aria-expanded="false" aria-controls="sets" title="More settings">⚙ More</button>
       </div>
       <div class="metro sets" id="sets" hidden>
-        <div class="sgp"><b>Display</b><div class="sgr"><button type="button" class="dtog" id="ovlBtn" aria-pressed="true" title="Light up every note of the scale">Scale map</button><button type="button" class="dtog" id="namesBtn" aria-pressed="true" title="Note names under the sheet music">Names on staff</button></div></div>
+        <div class="sgp"><b>Display</b><div class="sgr"><button type="button" id="heroBtn" title="Pick a photo from this device for the title background. It stays on this device only.">Header photo</button><button type="button" id="heroDel" hidden>Remove photo</button><input type="file" id="heroIn" accept="image/*" hidden><button type="button" class="dtog" id="ovlBtn" aria-pressed="true" title="Light up every note of the scale">Scale map</button><button type="button" class="dtog" id="namesBtn" aria-pressed="true" title="Note names under the sheet music">Names on staff</button></div></div>
         <div class="sgp"><b>Tempo</b><div class="sgr"><input type="range" id="tempo" min="25" max="200" step="5" value="100" aria-label="Tempo, percent of the lesson speed"><span class="t" id="tempoV">100%</span><button type="button" id="tapBtn" title="Tap 4 times at the speed you want">Tap</button></div></div>
         <div class="sgp"><b>Metronome</b><div class="sgr"><button type="button" id="clickBtn" aria-pressed="false" title="Click on every beat while the lesson plays">Click</button><button type="button" id="countBtn" aria-pressed="true" title="One bar of clicks before the lesson starts">Count-in</button><button type="button" id="metroBtn" aria-pressed="false" title="Just the metronome, without the lesson">Metronome only</button></div><div class="rhy">
           <label class="mf" for="timeSel">Time signature
@@ -1454,6 +1454,13 @@ function metroOnly(on){if(MET){clearInterval(MET.id);MET=null}$('#metroBtn').set
 function restartMet(){metroOnly(false);metroOnly(true)}
 $('#metroBtn').addEventListener('click',()=>metroOnly(!MET));
 
+/* header photo: kept only on this device (browser storage), never uploaded */
+function applyHero(){let d='';try{d=localStorage.getItem('pr-hero')||''}catch(e){}const top=document.querySelector('.top');if(top)top.style.setProperty('--hero',d?`url("${d}")`:(location.hostname.endsWith('github.io')?'none':'url(hero.jpg)'));const del=$('#heroDel');if(del)del.hidden=!d}
+$('#heroBtn').addEventListener('click',()=>$('#heroIn').click());
+$('#heroIn').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const k=Math.min(1,1600/img.width),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
+  try{localStorage.setItem('pr-hero',c.toDataURL('image/jpeg',.72));toast('✓ Header photo saved on this device')}catch(x){toast('That photo is too large to save',true)}applyHero()};img.src=u;e.target.value=''});
+$('#heroDel').addEventListener('click',()=>{try{localStorage.removeItem('pr-hero')}catch(e){}applyHero();toast('Header photo removed')});
+applyHero();
 $('#setBtn').addEventListener('click',e=>{const b=e.currentTarget,o=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',o);$('#sets').hidden=!o});
 function syncLab(){const fl=$('#fleg');if(fl){fl.hidden=!((S.lab==='finger'||S.lab==='all')&&S.view!=='piano');fl.classList.toggle('all',S.lab==='all')}const b=$$('#labSeg button');b.forEach(x=>x.setAttribute('aria-pressed',x.dataset.l===S.lab));const f=b.find(x=>x.dataset.l==='fret');if(f)f.hidden=S.view==='piano';const g=b.find(x=>x.dataset.l==='finger');}
 $('#labSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(b){S.labUser=true;setLab(b.dataset.l)}});
