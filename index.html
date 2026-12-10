@@ -121,6 +121,14 @@ select,input[type=number],textarea{background:var(--card);border:1px solid var(-
 .tp input[type=range]{accent-color:var(--accent);width:120px}
 #scrub{flex:1 1 180px;width:auto}
 .tp .t{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--smuted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sthd{display:grid;min-width:0}.stsub{font-size:12px;font-weight:700;color:var(--smuted)}
+.tpm{display:inline-flex;align-items:center;gap:4px}
+.setb[aria-expanded=true]{background:var(--sink)!important;color:var(--stage)!important}
+.metro.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 18px;align-items:start}
+.metro.sets[hidden],.tform[hidden],.card[hidden]{display:none!important}
+.sgp{display:grid;gap:8px;align-content:start;min-width:0}.sgp>b{font:800 12px Archivo,sans-serif;color:var(--smuted);letter-spacing:.04em;text-transform:uppercase}
+.sgr{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sets .rhy{padding-top:0;flex-basis:auto}.sets .count{font-size:12px}.sets .mhint{flex-basis:auto}
 .stbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 14px;padding:10px 14px;border-bottom:1px solid var(--sline);background:linear-gradient(180deg,rgba(255,255,255,.04),transparent)}
 .sttl{font:800 15px Archivo,sans-serif;color:var(--sink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .stopts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -139,14 +147,14 @@ select,input[type=number],textarea{background:var(--card);border:1px solid var(-
 .bpm{display:grid;justify-items:center;min-width:54px}.bpm b{font:800 24px/1 Archivo,sans-serif;color:var(--sink);font-variant-numeric:tabular-nums}.bpm small{font-size:10px;color:var(--smuted);font-weight:700}
 .metro input[type=range]{accent-color:var(--accent);width:130px}
 .dots{display:inline-flex;align-items:center;gap:4px;padding:0 4px;flex-wrap:wrap}
-.metro .dots button{all:unset;box-sizing:border-box;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;cursor:pointer}
+.dots button{all:unset;box-sizing:border-box;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;cursor:pointer}
 .dots button i{display:block;border-radius:50%;background:rgba(255,255,255,.22);width:12px;height:12px;transition:transform .07s,background .07s}
 .dots button.l3 i{width:18px;height:18px;background:rgba(255,107,112,.45)}
 .dots button.l2 i{width:15px;height:15px;background:rgba(122,162,255,.5)}
 .dots button.l0 i{background:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
-.metro .dots button.g{margin-left:10px}
+.dots button.g{margin-left:10px}
 .dots button.on i{transform:scale(1.35);background:#cfdcff}.dots button.on.l3 i{background:var(--accent)}.dots button.on.l2 i{background:#7aa2ff}.dots button.on.l0 i{transform:none;background:none}
-.metro .dots button:focus-visible{outline:2px solid #7aa2ff}
+.dots button:focus-visible{outline:2px solid #7aa2ff}
 .rhy{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 16px;flex-basis:100%;padding-top:4px}
 .mf{display:grid;gap:4px;font-size:12px;font-weight:700;color:var(--smuted)}
 .mf[hidden]{display:none}
@@ -225,12 +233,9 @@ details.imp textarea{width:100%;min-height:120px;font-family:"JetBrains Mono",mo
   <div class="lg">
     <div class="stage both" id="stage">
       <div class="stbar">
-        <span class="sttl" id="stTitle"></span>
+        <div class="sthd"><span class="sttl" id="stTitle"></span><span class="stsub" id="stSub"></span></div>
         <div class="stopts">
-          <span class="stl" id="labHelp">On each note</span>
           <div class="dseg" id="labSeg" role="group" aria-label="What each note shows"><button type="button" data-l="note" title="Letter name of the note">Names</button><button type="button" data-l="deg" title="Position in the scale: 1, 2, 3...">Degrees</button><button type="button" data-l="finger" title="Which finger to use">Fingers</button><button type="button" data-l="all" title="Finger, note name and scale degree, all at once">All</button></div>
-          <button type="button" class="dtog" id="ovlBtn" aria-pressed="true" title="Light up every note of the scale">Scale map</button>
-          <button type="button" class="dtog" id="namesBtn" aria-pressed="true" title="Note names under the sheet music">Names on staff</button>
           <select id="labSel" hidden><option value="note">note names</option><option value="deg">scale degrees</option><option value="finger">fingers</option><option value="all">everything at once</option></select>
         </div>
       </div>
@@ -238,28 +243,17 @@ details.imp textarea{width:100%;min-height:120px;font-family:"JetBrains Mono",mo
       <div class="neckwrap"><canvas id="neck" aria-label="Animated guitar neck"></canvas><div class="ccard" id="ccard"></div><div class="fleg" id="fleg" hidden aria-label="Fretting hand finger colours"><span>Fretting hand</span><i class="f1">1</i>index<i class="f2">2</i>middle<i class="f3">3</i>ring<i class="f4">4</i>pinky<i class="f0">O</i>open<em class="fall"><b class="k-n">C</b>name above <b class="k-d">1</b>degree, gold = root</em></div></div>
       <canvas id="keys" aria-label="Piano keyboard"></canvas>
       <div class="tp">
-        <button type="button" class="play" id="playBtn">Play</button>
-        <button type="button" id="prevBtn" aria-label="Previous note">◀</button>
-        <button type="button" id="nextBtn" aria-label="Next note">▶</button>
-        <input type="range" id="scrub" min="0" max="1" step="0.01" value="0" aria-label="Position in lesson">
-        <span class="t" id="tpos">bar 1</span>
-        <button type="button" id="loopBtn" aria-pressed="true">Loop</button>
-        <button type="button" id="waitBtn" aria-pressed="false">Wait for me</button>
-        <button type="button" id="midiBtn" aria-pressed="false">Connect keyboard (MIDI)</button>
-        <button type="button" id="micBtn" aria-pressed="false">Listen (mic or guitar)</button><details class="insel"><summary>Input</summary><div class="inbox"><label>Device<select class="inDev"><option value="">Default microphone</option></select></label><label>Channel<select class="inCh"><option value="auto">Both (mix)</option><option value="1">Input 1</option><option value="2">Input 2 (Hi-Z guitar)</option></select></label><span class="inmeter"><i></i></span><small>For a guitar cable: interface input 2 with Hi-Z on, then pick the interface here and Input 2.</small></div></details>
-      </div>
-      <div class="metro" role="group" aria-label="Metronome">
-        <span class="mlab">Metronome</span>
-        <button type="button" id="bpmDn" aria-label="Slower">−</button>
-        <div class="bpm"><b id="bpmV">72</b><small>BPM</small></div>
-        <button type="button" id="bpmUp" aria-label="Faster">+</button>
-        <input type="range" id="tempo" min="25" max="200" step="5" value="100" aria-label="Tempo, percent of the lesson speed"><span class="t" id="tempoV">100%</span>
+        <button type="button" class="play" id="playBtn">Play</button><button type="button" id="prevBtn" aria-label="Previous note">◀</button><button type="button" id="nextBtn" aria-label="Next note">▶</button>
+        <input type="range" id="scrub" min="0" max="1" step="0.01" value="0" aria-label="Position in lesson"><span class="t" id="tpos">bar 1</span>
+        <div class="tpm" role="group" aria-label="Tempo"><button type="button" id="bpmDn" aria-label="Slower">−</button><div class="bpm"><b id="bpmV">72</b><small>BPM</small></div><button type="button" id="bpmUp" aria-label="Faster">+</button></div>
         <span class="dots" id="beatDots" role="group" aria-label="Beats of the bar. Tap one to change its accent"></span>
-        <button type="button" id="tapBtn" title="Tap 4 times at the speed you want">Tap</button>
-        <button type="button" id="clickBtn" aria-pressed="false" title="Click on every beat while the lesson plays">Click</button>
-        <button type="button" id="countBtn" aria-pressed="true" title="One bar of clicks before the lesson starts">Count-in</button>
-        <button type="button" id="metroBtn" aria-pressed="false" title="Just the metronome, without the lesson">Metronome only</button>
-        <div class="rhy">
+        <button type="button" id="loopBtn" aria-pressed="true">Loop</button><button type="button" id="micBtn" aria-pressed="false">🎸 Listen</button>
+        <button type="button" id="setBtn" class="setb" aria-expanded="false" aria-controls="sets" title="More settings">⚙ More</button>
+      </div>
+      <div class="metro sets" id="sets" hidden>
+        <div class="sgp"><b>Display</b><div class="sgr"><button type="button" class="dtog" id="ovlBtn" aria-pressed="true" title="Light up every note of the scale">Scale map</button><button type="button" class="dtog" id="namesBtn" aria-pressed="true" title="Note names under the sheet music">Names on staff</button></div></div>
+        <div class="sgp"><b>Tempo</b><div class="sgr"><input type="range" id="tempo" min="25" max="200" step="5" value="100" aria-label="Tempo, percent of the lesson speed"><span class="t" id="tempoV">100%</span><button type="button" id="tapBtn" title="Tap 4 times at the speed you want">Tap</button></div></div>
+        <div class="sgp"><b>Metronome</b><div class="sgr"><button type="button" id="clickBtn" aria-pressed="false" title="Click on every beat while the lesson plays">Click</button><button type="button" id="countBtn" aria-pressed="true" title="One bar of clicks before the lesson starts">Count-in</button><button type="button" id="metroBtn" aria-pressed="false" title="Just the metronome, without the lesson">Metronome only</button></div><div class="rhy">
           <label class="mf" for="timeSel">Time signature
             <select id="timeSel">
               <optgroup label="Simple (beat = quarter note)">
@@ -282,15 +276,15 @@ details.imp textarea{width:100%;min-height:120px;font-family:"JetBrains Mono",mo
               <button type="button" data-s="1" title="One click per beat">♩ Beats</button><button type="button" data-s="2" title="Two clicks per beat: 1 and 2 and">♫ Eighths</button><button type="button" data-s="3" title="Three clicks per beat: 1 trip let">3 Triplets</button><button type="button" data-s="4" title="Four clicks per beat: 1 e and a">♬ 16ths</button><button type="button" data-s="sw" title="Long-short eighths, the shuffle feel">Swing</button>
             </div></div>
           <span class="count" id="countTxt" aria-live="off"></span>
-        </div>
-        <p class="mhint" id="metroHint">Tap a beat light to change it: big accent, accent, normal, silent.</p>
+        </div><p class="mhint" id="metroHint">Tap a beat light to change it: big accent, accent, normal, silent.</p></div>
+        <div class="sgp"><b>Practice and input</b><div class="sgr"><button type="button" id="waitBtn" aria-pressed="false">Wait for me</button><button type="button" id="midiBtn" aria-pressed="false">Connect keyboard (MIDI)</button></div><details class="insel"><summary>Input</summary><div class="inbox"><label>Device<select class="inDev"><option value="">Default microphone</option></select></label><label>Channel<select class="inCh"><option value="auto">Both (mix)</option><option value="1">Input 1</option><option value="2">Input 2 (Hi-Z guitar)</option></select></label><span class="inmeter"><i></i></span><small>For a guitar cable: interface input 2 with Hi-Z on, then pick the interface here and Input 2.</small></div></details>
+          <p class="mhint">Also: tap the piano on screen, or computer keys A W S E D F T G Y H U J K (C4 to C5, Z and X change octave).</p></div>
       </div>
       <p id="micMsg" hidden></p>
-      <p class="kbh">Play along with any input: a USB MIDI keyboard, the microphone, tapping the piano on screen, or your computer keys <span class="mono">A W S E D F T G Y H U J K</span> for C4 to C5 (<span class="mono">Z</span> and <span class="mono">X</span> change octave). With Wait for me on, the lesson stops at each note until you play it.</p>
     </div>
     <aside class="stand" aria-label="Music stand">
       <div class="card tutor" id="tutorCard">
-        <div class="row" style="justify-content:space-between"><span class="lab">Lesson</span><span class="tmark" id="tMark"></span><input type="checkbox" id="ttsChk" hidden></div>
+        <div class="row" style="justify-content:flex-end;min-height:0"><span class="tmark" id="tMark"></span><input type="checkbox" id="ttsChk" hidden></div>
         <div class="sess" id="sess">
           <div class="row" style="justify-content:space-between"><span class="lab" id="sHead"></span><span class="steps" id="stepN"></span></div>
           <h3 id="sTitle"></h3>
@@ -302,14 +296,14 @@ details.imp textarea{width:100%;min-height:120px;font-family:"JetBrains Mono",mo
           <div class="row" id="sCtl"><button type="button" class="btn ghost" id="sBack">Back</button><button type="button" class="btn ghost" id="sShow">Show me</button><button type="button" class="btn ghost" id="sTry" hidden>Start my turn</button><button type="button" class="btn" id="sNext">Next</button></div>
         </div>
         <div class="tlog" id="tLog" hidden></div>
-        <p class="lab" style="margin:10px 0 4px">Type a command</p>
-        <form class="tform" id="tForm"><input id="tIn" type="text" placeholder="tempo 80, next step, show me, 7/8, show all" autocomplete="off" aria-label="Type a command"><button class="btn" id="tAsk" type="submit">Go</button><button class="btn ghost" type="button" id="tStop" hidden>Stop</button></form>
-        <div class="row" style="gap:6px 14px"><input type="checkbox" id="coachChk" hidden><details class="thelp"><summary>Commands</summary><p class="note">Type: start session, tempo 80 (BPM), 7/8, triplets, swing, next step, show me, my turn, next lesson, play, pause, restart, next, back, slower, faster, tempo 80, loop on, loop off, wait for me, click on, guitar room, piano room, show fingers, show notes, open ode to joy. Spanish works too: toca, pausa, más lento, más rápido. Commands run in the app and do not use your Claude plan.</p></details></div>
+        
+        <form class="tform" id="tForm" hidden><input id="tIn" type="text" placeholder="tempo 80, next step, show me, 7/8, show all" autocomplete="off" aria-label="Type a command"><button class="btn" id="tAsk" type="submit">Go</button><button class="btn ghost" type="button" id="tStop" hidden>Stop</button></form>
+        <div class="row" style="gap:6px 14px"><input type="checkbox" id="coachChk" hidden></div>
         <p class="note" id="tNote" aria-live="polite"></p>
       </div>
       <div class="side">
       <div class="card"><span class="lab">Now sounding</span><div class="now"><b id="nowN">—</b><span id="nowHz"></span></div><div id="nowFing" class="muted" hidden></div><div id="nowDeg" class="muted"></div><div id="nowInt" class="muted"></div><div id="heard" class="muted" hidden></div></div>
-      <div class="card"><span class="lab">Key and scale</span><h3 id="keyN"></h3><div class="chips" id="keyChips"></div><div class="steps" id="keySteps"></div><p class="note" id="about"></p></div>
+      <div class="card" hidden><span class="lab">Key and scale</span><h3 id="keyN"></h3><div class="chips" id="keyChips"></div><div class="steps" id="keySteps"></div><p class="note" id="about"></p></div>
       </div>
     </aside>
   </div>
@@ -919,7 +913,7 @@ function updStand(){
     cc.innerHTML=`<div><b>${ce.ch}</b><small>${pc?pc.q.n:''}</small></div>${v?chordSVG(v,pc?pc.r:0,.62):''}`}}
   else{cc.innerHTML='';lastCh=null}
 }
-function setStandKey(){$('#stTitle').textContent=S.L.title;try{if(!MET&&(MS.den!==4||MS.num!==S.L.meter)){MS.num=S.L.meter;MS.den=4;MS.grp=[S.L.meter];MS.acc=null}updTempo()}catch(e){}const k=S.L.key,fl=flats(k),sc=SCALES[S.L.scale]&&S.L.scale!=='none'?SCALES[S.L.scale]:SCALES[k.mode==='minor'?'minor':'major'];
+function setStandKey(){$('#stTitle').textContent=S.L.title;setTimeout(()=>{const k=$('#keyN')?$('#keyN').textContent:'';$('#stSub').textContent=[k,(S.L.meter||4)+'/4'].filter(Boolean).join(' · ')},0);try{if(!MET&&(MS.den!==4||MS.num!==S.L.meter)){MS.num=S.L.meter;MS.den=4;MS.grp=[S.L.meter];MS.acc=null}updTempo()}catch(e){}const k=S.L.key,fl=flats(k),sc=SCALES[S.L.scale]&&S.L.scale!=='none'?SCALES[S.L.scale]:SCALES[k.mode==='minor'?'minor':'major'];
   $('#keyN').textContent=`${nm(k.t,fl)} ${sc.n.toLowerCase()}`;$('#keyChips').innerHTML=sc.iv.map(x=>`<span class="chip"><i style="background:${pcol(k.t+x)}"></i>${nm(k.t+x,fl)}<small class="muted">${DEG[x]}</small></span>`).join('');
   const st=sc.iv.map((x,j)=>{const nx=j+1<sc.iv.length?sc.iv[j+1]:12,d=nx-x;return d===1?'H':d===2?'W':d===3?'W+H':d+''});$('#keySteps').textContent='Steps: '+st.join(' ');$('#about').textContent=S.L.about||''}
 
@@ -1443,6 +1437,7 @@ function metroOnly(on){if(MET){clearInterval(MET.id);MET=null}$('#metroBtn').set
 function restartMet(){metroOnly(false);metroOnly(true)}
 $('#metroBtn').addEventListener('click',()=>metroOnly(!MET));
 
+$('#setBtn').addEventListener('click',e=>{const b=e.currentTarget,o=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',o);$('#sets').hidden=!o});
 function syncLab(){const fl=$('#fleg');if(fl){fl.hidden=!((S.lab==='finger'||S.lab==='all')&&S.view!=='piano');fl.classList.toggle('all',S.lab==='all')}const b=$$('#labSeg button');b.forEach(x=>x.setAttribute('aria-pressed',x.dataset.l===S.lab));const f=b.find(x=>x.dataset.l==='fret');if(f)f.hidden=S.view==='piano';const g=b.find(x=>x.dataset.l==='finger');}
 $('#labSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(b){S.labUser=true;setLab(b.dataset.l)}});
 
