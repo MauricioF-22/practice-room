@@ -74,7 +74,7 @@ select,input[type=number],textarea{background:var(--card);border:1px solid var(-
 .chk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;cursor:pointer}
 .chk input{width:20px;height:20px;accent-color:var(--accent)}
 .lg{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
-.lg>.stand{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}
+.lg>.stand{grid-template-columns:minmax(0,1fr);align-items:start}
 .side{display:grid;gap:14px;align-content:start}
 @media(max-width:860px){.lg>.stand{grid-template-columns:minmax(0,1fr)}}
 .stage{background:var(--stage);color:var(--sink);border-radius:18px;overflow:hidden;position:relative;box-shadow:0 18px 40px rgba(13,26,51,.25)}
@@ -121,7 +121,14 @@ select,input[type=number],textarea{background:var(--card);border:1px solid var(-
 .tp input[type=range]{accent-color:var(--accent);width:120px}
 #scrub{flex:1 1 180px;width:auto}
 .tp .t{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--smuted);font-variant-numeric:tabular-nums;white-space:nowrap}
-.sthd{display:grid;min-width:0}.stsub{font-size:12px;font-weight:700;color:var(--smuted)}
+.sthd{display:grid;min-width:0;flex:1 1 220px}
+.nowhud{display:grid;gap:1px;background:rgba(255,255,255,.06);border:1px solid var(--sline);border-radius:12px;padding:5px 12px;min-width:150px;max-width:min(380px,100%)}
+.nowhud .now{gap:8px;align-items:baseline;flex-wrap:nowrap}
+.nowhud .now b{font:800 24px/1.1 Archivo,sans-serif;color:var(--sink);white-space:nowrap}
+.nowhud #nowHz{font:600 12px 'JetBrains Mono',monospace;color:var(--smuted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nowsub{display:flex;flex-wrap:wrap;gap:0 10px;font-size:12px;font-weight:600;color:var(--smuted);line-height:1.35}
+.nowsub b{color:#ffcf4a}
+.nowsub [hidden]{display:none}.stsub{font-size:12px;font-weight:700;color:var(--smuted)}
 .tpm{display:inline-flex;align-items:center;gap:4px}
 .setb[aria-expanded=true]{background:var(--sink)!important;color:var(--stage)!important}
 .metro.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 18px;align-items:start}
@@ -240,6 +247,7 @@ details.imp textarea{width:100%;min-height:120px;font-family:"JetBrains Mono",mo
     <div class="stage both" id="stage">
       <div class="stbar">
         <div class="sthd"><span class="sttl" id="stTitle"></span><span class="stsub" id="stSub"></span></div>
+        <div class="nowhud" title="Now sounding"><div class="now"><b id="nowN">—</b><span id="nowHz"></span></div><div class="nowsub"><span id="nowDeg"></span><span id="nowFing" hidden></span><span id="nowInt" hidden></span><span id="heard" hidden></span></div></div>
         <div class="stopts">
           <div class="dseg" id="labSeg" role="group" aria-label="What each note shows"><button type="button" data-l="note" title="Letter name of the note">Names</button><button type="button" data-l="deg" title="Position in the scale: 1, 2, 3...">Degrees</button><button type="button" data-l="finger" title="Which finger to use">Fingers</button><button type="button" data-l="all" title="Finger, note name and scale degree, all at once">All</button></div>
           <select id="labSel" hidden><option value="note">note names</option><option value="deg">scale degrees</option><option value="finger">fingers</option><option value="all">everything at once</option></select>
@@ -308,7 +316,7 @@ details.imp textarea{width:100%;min-height:120px;font-family:"JetBrains Mono",mo
         <p class="note" id="tNote" aria-live="polite"></p>
       </div>
       <div class="side">
-      <div class="card"><span class="lab">Now sounding</span><div class="now"><b id="nowN">—</b><span id="nowHz"></span></div><div id="nowFing" class="muted" hidden></div><div id="nowDeg" class="muted"></div><div id="nowInt" class="muted"></div><div id="heard" class="muted" hidden></div></div>
+      
       <div class="card" hidden><span class="lab">Key and scale</span><h3 id="keyN"></h3><div class="chips" id="keyChips"></div><div class="steps" id="keySteps"></div><p class="note" id="about"></p></div>
       </div>
     </aside>
