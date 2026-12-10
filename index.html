@@ -157,6 +157,8 @@ select,input[type=number],textarea{background:var(--card);border:1px solid var(-
 .metro .dseg button{border:0;background:none;color:var(--smuted);border-radius:9px;min-width:0;min-height:36px;padding:0 11px;white-space:nowrap;font-size:13px}
 .metro .dseg button[aria-pressed=true]{background:var(--sink);color:var(--stage)}
 .mhint{flex-basis:100%;margin:0;font-size:12px;color:var(--smuted)}
+#cmdToast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:100;background:#0d1a33;color:#e8eefc;border:1px solid #7aa2ff;border-radius:14px;padding:12px 18px;font:700 16px Archivo,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:min(560px,92vw);text-align:center;transition:opacity .2s,transform .2s}
+#cmdToast.show{opacity:1;transform:translate(-50%,0)}#cmdToast.bad{border-color:#ff6b70}
 #micMsg,.kbh{margin:0;}
 .kbh{padding:0 14px 12px;color:var(--smuted);font-size:13px}
 .kbh .mono{color:var(--sink)}
@@ -1447,16 +1449,24 @@ const CMDS=[
  [/^show (fingers|dedos)$/,()=>setLab('finger')],[/^show (all|everything|todo)$/,()=>setLab('all')],[/^show (frets|fret numbers|trastes)$/,()=>setLab('fret')],[/^show (notes|note names|notas)$/,()=>setLab('note')],[/^show (degrees|scale degrees|grados)$/,()=>setLab('deg')],
  [/^(open|load|abre|abrir) (the )?(lesson )?(.+)$/,m=>{const q=m[4].trim(),cl=CL.find(l=>norm(l.id)===q||norm(l.title).includes(q));if(cl){openCourse(cl.id);return `Opened lesson ${cl.id} ${cl.title}.`}const L=allLessons().find(l=>norm(l.title).includes(q))||allLessons().find(l=>q.split(' ').every(w=>norm(l.title).includes(w)));if(!L)return null;setPlay(false);load(L.id);return `Opened ${L.title}.`}]];
 function norm(t){return String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim()}
-function runCommand(raw){const t=norm(raw);if(!t||t.split(' ').length>7)return false;for(const[re,fn]of CMDS){const m=t.match(re);if(m){const r=fn(m);if(r==null)continue;tMsg('cmd',`${raw} → ${r}`);return true}}return false}
-function handleInput(t){t=String(t).trim();if(!t)return;$('#tIn').value='';if(runCommand(t))return;tAsk(t)}
+const NUMW={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90,
+  uno:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,veinte:20,treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90,cien:100,ciento:100};
+function words2num(t){const w=t.split(' '),o=[];for(let i=0;i<w.length;i++){let x=w[i];if(x in NUMW){let v=NUMW[x];if(x==='one'&&w[i+1]==='hundred'){v=100;i++}else if(w[i+1]==='hundred'){v*=100;i++}
+    while(i+1<w.length&&(w[i+1]==='and'||w[i+1]==='y'||w[i+1]in NUMW)){if(w[i+1]==='and'||w[i+1]==='y'){if(w[i+2]in NUMW&&NUMW[w[i+2]]<10&&v%10===0&&v>=20){i++;continue}break}const n=NUMW[w[i+1]];if(v>=100&&n<100||v>=20&&v%10===0&&n<10){v+=n;i++}else break}o.push(String(v))}else o.push(x)}return o.join(' ')}
+const FILL=/^(?:(?:ok|okay|hey|hi|so|now|please|claude|tutor|can you|could you|would you|i want to|i wanna|let s|lets|let us|go to|set|set the|change|change the|make it|make the|por favor|oye|ahora|quiero|pon|cambia|vamos a)\s+)+|(?:\s+(?:please|now|por favor|ahora|thanks|thank you|gracias))+$/g;
+function cleanSpoken(t){t=words2num(t);let p;do{p=t;t=t.replace(FILL,'').trim()}while(t!==p);t=t.replace(/^the /,'');return t}
+function runCommand(raw){let t=norm(raw);const t2=cleanSpoken(t);if(t2&&t2!==t&&tryCmd(raw,t2))return true;return tryCmd(raw,t)}
+function tryCmd(raw,t){if(!t||t.split(' ').length>7)return false;for(const[re,fn]of CMDS){const m=t.match(re);if(m){const r=fn(m);if(r==null)continue;tMsg('cmd',`${raw} → ${r}`);toast('✓ '+r);return true}}return false}
+function toast(t,bad){let el=$('#cmdToast');if(!el){el=document.createElement('div');el.id='cmdToast';el.setAttribute('role','status');document.body.append(el)}el.textContent=t;el.className=bad?'show bad':'show';clearTimeout(toast.t);toast.t=setTimeout(()=>el.className='',2600)}
+function handleInput(t){t=String(t).trim();if(!t)return;$('#tIn').value='';if(runCommand(t))return;if(!TT.sample){tMsg('cmd',`I heard "${t.replace(/[<&]/g,'')}" but that is not a command I know. Try: start session, next step, show me, my turn, play, pause, tempo 80, slower, faster, 7/8, triplets, show all, guitar room, piano room.`);toast(`Not a command: "${t}"`,true);return}tAsk(t)}
 $('#tForm').addEventListener('submit',e=>{e.preventDefault();handleInput($('#tIn').value)},true);
 let REC=null;
 function micTip(){$('#tNote').textContent='Voice input is blocked inside this preview. Tap the text box and use your keyboard’s microphone instead: on iPhone or Android tap the mic key, on a Mac press Fn twice, on Windows press Windows + H. Spoken commands and questions then work the same way.'}
 $('#tMic').addEventListener('click',()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(REC){try{REC.stop()}catch(e){}return}if(!SR){micTip();return}
   try{const r=new SR();REC=r;r.lang=navigator.language&&navigator.language.startsWith('es')?'es-MX':'en-US';r.interimResults=true;r.maxAlternatives=1;let fin='';
-    r.onresult=e=>{let t='';for(const x of e.results)t+=x[0].transcript;$('#tIn').value=t;if(e.results[e.results.length-1].isFinal)fin=t};
+    let last='',quiet=null;r.onresult=e=>{let t='';for(const x of e.results)t+=x[0].transcript;$('#tIn').value=t;last=t;if(e.results[e.results.length-1].isFinal)fin=t;clearTimeout(quiet);quiet=setTimeout(()=>{try{r.stop()}catch(_){}},1200)};
     r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture')micTip()};
-    r.onend=()=>{REC=null;$('#tMic').setAttribute('aria-pressed','false');if(fin)handleInput(fin)};
+    r.onend=()=>{clearTimeout(quiet);REC=null;$('#tMic').setAttribute('aria-pressed','false');const said=(fin||last).trim();if(said)handleInput(said);else $('#tNote').textContent='I did not catch that. Tap the mic and speak again.'};
     r.start();$('#tMic').setAttribute('aria-pressed','true');$('#tNote').textContent='Listening. Speak a question or a command.'}catch(e){REC=null;micTip()}});
 /* coach after each run (Wait for me on) */
 TT.coachFrom=0;
