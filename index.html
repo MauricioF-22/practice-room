@@ -196,7 +196,7 @@ details.imp textarea{width:100%;min-height:120px;font-family:"JetBrains Mono",mo
 .tq{display:flex;flex-wrap:wrap;gap:6px}
 .tq button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 12px;min-height:38px;font-weight:700;font-size:14px;cursor:pointer}
 .tq button:disabled,.btn:disabled{opacity:.5;cursor:default}
-.tlog{max-height:300px;overflow-y:auto;display:grid;gap:8px;padding:2px}
+.tlog{max-height:min(60vh,520px);overflow-y:auto;display:grid;gap:8px;padding:2px}
 .msg{padding:10px 12px;border-radius:12px;font-size:15px;line-height:1.5;white-space:pre-wrap;max-width:95%}
 .msg.tu{background:var(--bg);border:1px solid var(--line);justify-self:start}
 .msg.me{background:var(--blue);color:#fff;justify-self:end}
@@ -294,9 +294,9 @@ details.imp textarea{width:100%;min-height:120px;font-family:"JetBrains Mono",mo
           <p class="snow" id="sNow" aria-live="polite"></p>
           <div class="row" id="sCtl"><button type="button" class="btn ghost" id="sBack">Back</button><button type="button" class="btn ghost" id="sShow">Show me</button><button type="button" class="btn ghost" id="sTry" hidden>Start my turn</button><button type="button" class="btn" id="sNext">Next</button></div>
         </div>
-        <div class="tq" id="tQuick"><button type="button" data-q="explain">Explain this step</button><button type="button" data-q="check">How did I do?</button><button type="button" data-q="quiz">Quiz me</button><button type="button" data-q="next">What's next?</button></div>
+        <div class="tq" id="tQuick"><button type="button" data-q="explain">Explain this step</button><button type="button" data-q="check">How did I do?</button><button type="button" data-q="quiz">Quiz me</button><button type="button" data-q="next">What's next?</button><button type="button" id="tNew" title="Start a fresh conversation">New chat</button></div>
         <div class="tlog" id="tLog" aria-live="polite"></div>
-        <form class="tform" id="tForm"><button type="button" class="tmic" id="tMic" aria-pressed="false" aria-label="Speak a question or command" title="Speak">🎙</button><input id="tIn" type="text" placeholder="Ask, or say a command: play, slower, piano room" autocomplete="off" aria-label="Ask your tutor or type a command"><button class="btn" id="tAsk" type="submit">Ask</button><button class="btn ghost" type="button" id="tStop" hidden>Stop</button></form>
+        <form class="tform" id="tForm"><button type="button" class="tmic" id="tMic" aria-pressed="false" aria-label="Speak a question or command" title="Speak">🎙</button><input id="tIn" type="text" placeholder="Ask me anything about music, or say a command" autocomplete="off" aria-label="Ask your tutor or type a command"><button class="btn" id="tAsk" type="submit">Ask</button><button class="btn ghost" type="button" id="tStop" hidden>Stop</button></form>
         <div class="row" style="gap:6px 14px"><label class="chk" style="min-height:32px;font-size:14px"><input type="checkbox" id="coachChk" checked> Coach me after each run</label><details class="thelp"><summary>Commands</summary><p class="note">Say or type: start session, tempo 80 (BPM), 7/8, triplets, swing, next step, show me, my turn, next lesson, play, pause, restart, next, back, slower, faster, tempo 80, loop on, loop off, wait for me, click on, guitar room, piano room, show fingers, show notes, open ode to joy. Spanish works too: toca, pausa, más lento, más rápido. Commands run in the app and do not use your Claude plan.</p></details></div>
         <p class="note" id="tNote" aria-live="polite"></p>
       </div>
@@ -1311,7 +1311,7 @@ async function genLesson(les){if(!TT.sample||TT.busy)return;const q=$('#sQuiz');
 
 /* ===== tutor (Claude, route A) ===== */
 const STAGES=['Skill check (only when I say I am ready)','Stage 1: Sound and notes (weeks 1-4)','Stage 2: Scales and keys (weeks 5-8)','Stage 3: Chords and harmony (weeks 9-14)','Stage 4: Progressions and the map (weeks 15-20)','Stage 5: Rhythm and odd time, the Tool and Rush gateway (weeks 21-28)','Stage 6: Style and ear (weeks 29-36)','Stage 7: Hero, Tool and Rush songs (weeks 37-40+)'];
-const RULES=`You are Claude, the personal music teacher of Mr. Flores, inside his Practice Room app. He plays a Fender Stratocaster through a Fender amp and a keyboard. He is a native Mexican Spanish speaker improving his English, an engineer who likes the physics behind things, and a visual learner. His favourite bands are Tool and Rush.
+const RULES=`You are Claude, the personal music teacher of Captain Flores, inside his Practice Room app. He plays a Fender Stratocaster through a Fender amp and a keyboard. He is a native Mexican Spanish speaker improving his English, an engineer who likes the physics behind things, and a visual learner. His favourite bands are Tool and Rush.
 
 HOW YOU TEACH
 - Guide him step by step along his Zero to Hero program. Tell him clearly when he played or answered something right or wrong, why, and the one thing to fix.
@@ -1326,12 +1326,21 @@ Stage 0 Skill check. Stage 1 Sound and notes: frequency and octaves, the 12 note
 
 THE COURSE IN THE APP (this is the main feature; songs are a side library): ${COURSE.map(st=>`Stage ${st.n} ${st.title}: `+st.lessons.map(l=>l.id+' '+l.title).join(', ')).join('. ')}. Each lesson is a session of steps: learn (explanation plus animation), quiz (multiple choice), play (Wait for me checks each note). Song library: ${BUILT.map(l=>l.title).join('; ')}. Features: 1 Course (Guitar room and Piano room, sheet music, tab, fingers, Wait for me), 2 Charts (Note map and Theory chart), 3 Play your songs (upload a song: spectrum analyzer, key, tempo, chords, lead line, practice), 4 Tuner.
 
+ANYTHING ABOUT MUSIC
+- He can ask you anything about music, not only the current lesson: theory, harmony, rhythm and odd meters, ear training, reading, technique on guitar or piano, gear (amps, pedals, pickups, his UR22C interface, recording), tone, the physics of sound, music history, styles, bands and how songs are built, practice plans, motivation. Answer it fully and accurately, the way a great private teacher who is also a musician and an engineer would.
+- Clear up his doubts completely. If the question is unclear, ask one short question back. If he is wrong about something, say so kindly and explain why.
+- Connect the answer to his goal (Tool and Rush) and to his program when it fits, but do not force it.
+- When it helps, point to the place in the app that shows it (a course lesson, the Note map, the Theory chart, the Tuner, Play your songs) or a chapter of his books.
+
 HOW YOU ANSWER
-- Plain text only, no Markdown symbols, because answers are read aloud. Short, simple sentences. Usually under 120 words.
+- Plain text only, no Markdown symbols like * # or backticks, because answers are read aloud. You may use short numbered lines (1. 2. 3.) and line breaks.
+- Short, simple sentences. Match the length to the question: a quick fact gets 2 to 4 sentences; an explanation gets as much as it needs, usually up to about 250 words. If a topic is big, explain the core first and offer to go deeper.
+- Draw small text diagrams when they help (a fretboard row like e|---3---|, a keyboard, steps like W W H W W W H, counting like 1 & 2 &), because he learns visually.
 - Use Spanish solfège (Do, Re, Mi) in brackets when it helps.
-- End with one clear next action in the app.
 - If he asks for a quiz, ask ONE question and wait for his answer before giving the result.`;
 const TT={turns:[],busy:false,ctl:null,log:[],sample:null,lastSay:0};
+function saveChat(){try{store.set('pr-chat',TT.turns.slice(-24).map(t=>({role:t.role,content:String(t.content).slice(0,4000)})))}catch(e){}}
+function loadChat(){const c=store.get('pr-chat',[]);if(!Array.isArray(c)||!c.length)return;TT.turns=c;const L=$('#tLog');if(!L)return;c.slice(-8).forEach(t=>{const d=document.createElement('div');d.className='msg '+(t.role==='user'?'me':'tu');d.textContent=t.role==='user'?String(t.content).replace(/^[\s\S]*My message: /,''):t.content;L.append(d)});L.scrollTop=L.scrollHeight}
 function ttsOn(){return $('#ttsChk').checked&&('speechSynthesis' in window)}
 function say(t){if(!ttsOn())return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/[*_#`>]/g,''));u.lang='en-US';speechSynthesis.speak(u)}catch(e){}}
 function tMsg(who,text){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;const L=$('#tLog');L.append(d);L.scrollTop=L.scrollHeight;return d}
@@ -1350,18 +1359,20 @@ function logPlay(m){const fl=flats(S.L.key),i=evAt(S.beat),cur=S.L.ev[Math.max(0
   if(chk){const mk=$('#tMark');mk.textContent=ok?'✓ Right':'✗ Not yet';mk.className='tmark '+(ok?'ok':'no');const now=performance.now();if(!ok&&now-TT.lastSay>1500){TT.lastSay=now;say(`That was ${nm(m,fl).replace('♯',' sharp').replace('♭',' flat')}. Play ${cur.n.map(n=>nm(n.m,fl).replace('♯',' sharp').replace('♭',' flat')).join(' and ')}.`)}}}
 async function tAsk(text,label,opt={}){if(TT.busy){$('#tNote').textContent='Your tutor is still answering. Commands still work.';return}if(!TT.sample){$('#tNote').textContent=TT.why||'The tutor is starting. Try again in a moment.';return}
   TT.busy=true;$('#tStop').hidden=false;tMsg('me',label||text);const out=tMsg('tu','Thinking…');
-  TT.turns.push({role:'user',content:`App state right now:\n${tutorCtx()}\n\nMy message: ${text}`});while(TT.turns.length>12)TT.turns.splice(0,2);
+  TT.turns.push({role:'user',content:`App state right now:\n${tutorCtx()}\n\nMy message: ${text}`});while(TT.turns.length>24)TT.turns.splice(0,2);
   TT.ctl=new AbortController();
   try{const r=await TT.sample([{role:'user',content:RULES},...TT.turns],{cache:false,modelTier:opt.tier||'default',signal:TT.ctl.signal,onText:({text:t})=>{out.textContent=t;const L=$('#tLog');L.scrollTop=L.scrollHeight}});
-    TT.turns.push({role:'assistant',content:r.text});out.textContent=r.text;if(r.truncated)tMsg('sys','The answer was cut short. Ask for a shorter answer.');say(r.text);$('#tNote').textContent=''}
+    TT.turns.push({role:'assistant',content:r.text});saveChat();out.textContent=r.text;if(r.truncated)tMsg('sys','The answer was cut short. Ask for a shorter answer.');say(r.text);$('#tNote').textContent=''}
   catch(e){TT.turns.pop();out.textContent=e&&e.text?e.text:'';if(!out.textContent)out.remove();const c=e&&e.code;
     $('#tNote').textContent=c==='cancelled'?'':c==='not_granted'||c==='sampling_disabled'||c==='not_declared'?'Practice Room is not allowed to ask Claude right now. Reload the page and choose Allow when asked.':c==='rate_limited'?'Too many questions at once, or your Claude usage limit is reached. Try again later.':c==='refused'?'Claude could not answer that. Try asking it another way.':c==='session_expired'?'Sign in to claude.ai again, then ask.':'The tutor could not answer just now. Press Ask again.'}
   finally{TT.busy=false;$('#tStop').hidden=true}}
 $('#ttsChk').checked=store.get('pr-tts',true);$('#ttsChk').addEventListener('change',e=>{store.set('pr-tts',e.target.checked);if(!e.target.checked)try{speechSynthesis.cancel()}catch(x){}});
 const TQ={explain:['Explain this step','Explain the step I am on right now: the idea behind it, which fingers to use, what to listen for, and which chapter of my books to read.'],check:['How did I do?','Look at what I played and tell me how I did: what was right, what was wrong, and the one thing to fix next.'],quiz:['Quiz me','Quiz me with one short question about what I am learning at my stage. Wait for my answer, then tell me if I was right or wrong and why.'],next:["What's next?",'Based on where I am in the course, what should I do next? Name the course lesson or step, what to practise, the tempo, and a reading from my books.']};
+$('#tNew').addEventListener('click',()=>{TT.turns=[];saveChat();$('#tLog').innerHTML='';tMsg('tu','New conversation. Ask me anything about music.')});
 $('#tQuick').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(b){const q=TQ[b.dataset.q];tAsk(q[1],q[0])}});
 $('#tStop').addEventListener('click',()=>{TT.ctl&&TT.ctl.abort();try{speechSynthesis.cancel()}catch(x){}});
-tMsg('tu','Hi Mr. Flores. I am your tutor. Pick a lesson from the course and press Next, or say start session. Ask me anything along the way, or give a command like play, slower or piano room. Turn on Wait for me and I mark every note right or wrong, and coach you after each run.');
+tMsg('tu','Hi Captain Flores. I am your tutor. Pick a lesson from the course and press Next, or say start session. Ask me anything along the way, or give a command like play, slower or piano room. Turn on Wait for me and I mark every note right or wrong, and coach you after each run.');
+loadChat();
 (async()=>{let s=null;try{s=window.claude&&typeof window.claude.use==='function'?await window.claude.use('sample'):null}catch(e){s=null}TT.sample=s;
   if(!s){TT.why='The tutor talks to Claude only inside claude.ai. Here you still get right and wrong marks from Wait for me. For a tutor in your own app, see Step 3, route B, in your App Launch Guide.';$('#tNote').textContent=TT.why;$$('#tQuick button').forEach(b=>b.disabled=true)}})();
 
