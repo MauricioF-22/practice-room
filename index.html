@@ -196,6 +196,12 @@ details.imp textarea{width:100%;min-height:120px;font-family:"JetBrains Mono",mo
 .tq{display:flex;flex-wrap:wrap;gap:6px}
 .tq button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 12px;min-height:38px;font-weight:700;font-size:14px;cursor:pointer}
 .tq button:disabled,.btn:disabled{opacity:.5;cursor:default}
+.wkbox{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:4px 0 8px;background:var(--bg)}
+.wkbox summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center}
+.wkbox p{margin:6px 0;font-size:13px;color:var(--muted)}
+.wkbox label{display:grid;gap:4px;font-size:13px;font-weight:700;margin:6px 0}
+.wkbox input{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:15px inherit;background:var(--card,#fff);color:var(--ink)}
+.wkbox .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .tlog{max-height:min(60vh,520px);overflow-y:auto;display:grid;gap:8px;padding:2px}
 .msg{padding:10px 12px;border-radius:12px;font-size:15px;line-height:1.5;white-space:pre-wrap;max-width:95%}
 .msg.tu{background:var(--bg);border:1px solid var(--line);justify-self:start}
@@ -296,6 +302,12 @@ details.imp textarea{width:100%;min-height:120px;font-family:"JetBrains Mono",mo
         </div>
         <div class="tq" id="tQuick"><button type="button" data-q="explain">Explain this step</button><button type="button" data-q="check">How did I do?</button><button type="button" data-q="quiz">Quiz me</button><button type="button" data-q="next">What's next?</button><button type="button" id="tNew" title="Start a fresh conversation">New chat</button></div>
         <div class="tlog" id="tLog" aria-live="polite"></div>
+        <details class="wkbox" id="wkBox" hidden><summary>Connect my own tutor (route B)</summary>
+          <p>Paste your Cloudflare Worker address and the passphrase you saved as TUTOR_PASS. Your API key stays in the Worker, never here.</p>
+          <label>Worker address<input id="wkUrl" type="url" placeholder="https://practice-room-tutor.yourname.workers.dev" autocomplete="off"></label>
+          <label>Passphrase<input id="wkPass" type="password" autocomplete="off"></label>
+          <div class="row"><button type="button" class="btn" id="wkSave">Save and test</button><button type="button" class="btn ghost" id="wkForget">Disconnect</button></div>
+          <p id="wkStat" aria-live="polite"></p></details>
         <form class="tform" id="tForm"><button type="button" class="tmic" id="tMic" aria-pressed="false" aria-label="Speak a question or command" title="Speak">🎙</button><input id="tIn" type="text" placeholder="Ask me anything about music, or say a command" autocomplete="off" aria-label="Ask your tutor or type a command"><button class="btn" id="tAsk" type="submit">Ask</button><button class="btn ghost" type="button" id="tStop" hidden>Stop</button></form>
         <div class="row" style="gap:6px 14px"><label class="chk" style="min-height:32px;font-size:14px"><input type="checkbox" id="coachChk" checked> Coach me after each run</label><details class="thelp"><summary>Commands</summary><p class="note">Say or type: start session, tempo 80 (BPM), 7/8, triplets, swing, next step, show me, my turn, next lesson, play, pause, restart, next, back, slower, faster, tempo 80, loop on, loop off, wait for me, click on, guitar room, piano room, show fingers, show notes, open ode to joy. Spanish works too: toca, pausa, más lento, más rápido. Commands run in the app and do not use your Claude plan.</p></details></div>
         <p class="note" id="tNote" aria-live="polite"></p>
@@ -1364,7 +1376,7 @@ async function tAsk(text,label,opt={}){if(TT.busy){$('#tNote').textContent='Your
   try{const r=await TT.sample([{role:'user',content:RULES},...TT.turns],{cache:false,modelTier:opt.tier||'default',signal:TT.ctl.signal,onText:({text:t})=>{out.textContent=t;const L=$('#tLog');L.scrollTop=L.scrollHeight}});
     TT.turns.push({role:'assistant',content:r.text});saveChat();out.textContent=r.text;if(r.truncated)tMsg('sys','The answer was cut short. Ask for a shorter answer.');say(r.text);$('#tNote').textContent=''}
   catch(e){TT.turns.pop();out.textContent=e&&e.text?e.text:'';if(!out.textContent)out.remove();const c=e&&e.code;
-    $('#tNote').textContent=c==='cancelled'?'':c==='not_granted'||c==='sampling_disabled'||c==='not_declared'?'Practice Room is not allowed to ask Claude right now. Reload the page and choose Allow when asked.':c==='rate_limited'?'Too many questions at once, or your Claude usage limit is reached. Try again later.':c==='refused'?'Claude could not answer that. Try asking it another way.':c==='session_expired'?'Sign in to claude.ai again, then ask.':'The tutor could not answer just now. Press Ask again.'}
+    $('#tNote').textContent=c==='cancelled'?'':c==='not_granted'||c==='sampling_disabled'||c==='not_declared'?'Practice Room is not allowed to ask Claude right now. Reload the page and choose Allow when asked.':c==='rate_limited'?'Too many questions at once, or your Claude usage limit is reached. Try again later.':c==='refused'?'Claude could not answer that. Try asking it another way.':c==='session_expired'?'Sign in to claude.ai again, then ask.':c==='bad_pass'?'Your tutor passphrase is wrong. Open Connect my own tutor and save it again.':c==='network'?'Could not reach your tutor server. Check your internet connection.':c==='worker'?'Your tutor server said: '+(e.message||'error')+'. If it mentions credit or billing, add credit at platform.claude.com.':'The tutor could not answer just now. Press Ask again.'}
   finally{TT.busy=false;$('#tStop').hidden=true}}
 $('#ttsChk').checked=store.get('pr-tts',true);$('#ttsChk').addEventListener('change',e=>{store.set('pr-tts',e.target.checked);if(!e.target.checked)try{speechSynthesis.cancel()}catch(x){}});
 const TQ={explain:['Explain this step','Explain the step I am on right now: the idea behind it, which fingers to use, what to listen for, and which chapter of my books to read.'],check:['How did I do?','Look at what I played and tell me how I did: what was right, what was wrong, and the one thing to fix next.'],quiz:['Quiz me','Quiz me with one short question about what I am learning at my stage. Wait for my answer, then tell me if I was right or wrong and why.'],next:["What's next?",'Based on where I am in the course, what should I do next? Name the course lesson or step, what to practise, the tempo, and a reading from my books.']};
@@ -1373,8 +1385,28 @@ $('#tQuick').addEventListener('click',e=>{const b=e.target.closest('button[data-
 $('#tStop').addEventListener('click',()=>{TT.ctl&&TT.ctl.abort();try{speechSynthesis.cancel()}catch(x){}});
 tMsg('tu','Hi Captain Flores. I am your tutor. Pick a lesson from the course and press Next, or say start session. Ask me anything along the way, or give a command like play, slower or piano room. Turn on Wait for me and I mark every note right or wrong, and coach you after each run.');
 loadChat();
-(async()=>{let s=null;try{s=window.claude&&typeof window.claude.use==='function'?await window.claude.use('sample'):null}catch(e){s=null}TT.sample=s;
-  if(!s){TT.why='The tutor talks to Claude only inside claude.ai. Here you still get right and wrong marks from Wait for me. For a tutor in your own app, see Step 3, route B, in your App Launch Guide.';$('#tNote').textContent=TT.why;$$('#tQuick button').forEach(b=>b.disabled=true)}})();
+/* ===== route B: outside claude.ai the tutor asks his own Cloudflare Worker, which holds the API key ===== */
+function workerSample(url,pass){
+  const call=async(msgs,o={})=>{const m=msgs.slice();let system='';if(m[0]&&m[0].role==='user'&&m[0].content===RULES){system=RULES;m.shift()}
+    let res;try{res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','X-Tutor-Pass':pass},body:JSON.stringify({system,messages:m}),signal:o.signal})}
+    catch(e){if(e&&e.name==='AbortError')throw{code:'cancelled'};throw{code:'network',message:'Could not reach your tutor server.'}}
+    const d=await res.json().catch(()=>({}));
+    if(!res.ok)throw{code:res.status===401?'bad_pass':res.status===429?'rate_limited':'worker',message:d.error||('Error '+res.status)};
+    o.onText&&o.onText({text:d.text||''});return{text:d.text||'',truncated:!!d.truncated}};
+  call.json=async(prompt,o={})=>{const r=await call([{role:'user',content:String(prompt)+'\n\nReply with JSON only, no other text.'}],o);const t=r.text.trim().replace(/^```(?:json)?\s*|\s*```$/g,'');const a=t.indexOf('{'),b=t.lastIndexOf('}');return JSON.parse(a>=0?t.slice(a,b+1):t)};
+  return call}
+function tutorOff(){TT.why='The tutor talks to Claude inside claude.ai. To use it here too, connect your own tutor server below (route B in your App Launch Guide).';$('#tNote').textContent=TT.why;$$('#tQuick button').forEach(b=>b.disabled=true);const w=$('#wkBox');if(w)w.hidden=false}
+function tutorOn(label){$$('#tQuick button').forEach(b=>b.disabled=false);TT.why='';$('#tNote').textContent=label||'';const w=$('#wkBox');if(w)w.hidden=true}
+(async()=>{let s=null;try{s=window.claude&&typeof window.claude.use==='function'?await window.claude.use('sample'):null}catch(e){s=null}
+  if(s){TT.sample=s;return}
+  const url=store.get('pr-wk-url',''),pass=store.get('pr-wk-pass','');
+  if(url&&pass){TT.sample=workerSample(url,pass);tutorOn('Tutor connected through your own server.');const w=$('#wkBox');if(w){w.hidden=false;w.open=false}}else tutorOff()})();
+$('#wkSave').addEventListener('click',async()=>{const url=$('#wkUrl').value.trim().replace(/\/+$/,''),pass=$('#wkPass').value;const st=$('#wkStat');
+  if(!/^https:\/\/.+/.test(url)||!pass){st.textContent='Enter the Worker address (starts with https://) and your passphrase.';return}
+  st.textContent='Testing…';const s=workerSample(url,pass);
+  try{const r=await s([{role:'user',content:'Reply with just the word: ready'}]);store.set('pr-wk-url',url);store.set('pr-wk-pass',pass);TT.sample=s;tutorOn('Tutor connected through your own server.');st.textContent='Connected ✓ ('+r.text.trim().slice(0,20)+')';toast('✓ Tutor connected')}
+  catch(e){st.textContent=e.code==='bad_pass'?'Wrong passphrase. Use the same one you saved as TUTOR_PASS.':e.code==='network'?'Cannot reach that address. Check the Worker address.':'Error: '+(e.message||e.code)}});
+$('#wkForget').addEventListener('click',()=>{store.set('pr-wk-url','');store.set('pr-wk-pass','');$('#wkUrl').value='';$('#wkPass').value='';$('#wkStat').textContent='Disconnected.';if(!(window.claude&&window.claude.use)){TT.sample=null;tutorOff()}});
 
 /* ===== metronome: time signatures, groupings, subdivisions, accents ===== */
 S.countIn=store.get('pr-count',true);
