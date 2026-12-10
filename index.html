@@ -202,6 +202,7 @@ details.imp textarea{width:100%;min-height:120px;font-family:"JetBrains Mono",mo
 .wkbox label{display:grid;gap:4px;font-size:13px;font-weight:700;margin:6px 0}
 .wkbox input{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:15px inherit;background:var(--card,#fff);color:var(--ink)}
 .wkbox .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.tlog[hidden]{display:none!important}
 .tlog{max-height:min(60vh,520px);overflow-y:auto;display:grid;gap:8px;padding:2px}
 .msg{padding:10px 12px;border-radius:12px;font-size:15px;line-height:1.5;white-space:pre-wrap;max-width:95%}
 .msg.tu{background:var(--bg);border:1px solid var(--line);justify-self:start}
@@ -289,7 +290,7 @@ details.imp textarea{width:100%;min-height:120px;font-family:"JetBrains Mono",mo
     </div>
     <aside class="stand" aria-label="Music stand">
       <div class="card tutor" id="tutorCard">
-        <div class="row" style="justify-content:space-between"><span class="lab">Your tutor</span><span class="tmark" id="tMark"></span><label class="chk" style="min-height:32px;font-size:14px"><input type="checkbox" id="ttsChk" checked> Read aloud</label></div>
+        <div class="row" style="justify-content:space-between"><span class="lab">Lesson</span><span class="tmark" id="tMark"></span><input type="checkbox" id="ttsChk" hidden></div>
         <div class="sess" id="sess">
           <div class="row" style="justify-content:space-between"><span class="lab" id="sHead"></span><span class="steps" id="stepN"></span></div>
           <h3 id="sTitle"></h3>
@@ -300,16 +301,10 @@ details.imp textarea{width:100%;min-height:120px;font-family:"JetBrains Mono",mo
           <p class="snow" id="sNow" aria-live="polite"></p>
           <div class="row" id="sCtl"><button type="button" class="btn ghost" id="sBack">Back</button><button type="button" class="btn ghost" id="sShow">Show me</button><button type="button" class="btn ghost" id="sTry" hidden>Start my turn</button><button type="button" class="btn" id="sNext">Next</button></div>
         </div>
-        <div class="tq" id="tQuick"><button type="button" data-q="explain">Explain this step</button><button type="button" data-q="check">How did I do?</button><button type="button" data-q="quiz">Quiz me</button><button type="button" data-q="next">What's next?</button><button type="button" id="tNew" title="Start a fresh conversation">New chat</button></div>
-        <div class="tlog" id="tLog" aria-live="polite"></div>
-        <details class="wkbox" id="wkBox" hidden><summary>Connect my own tutor (route B)</summary>
-          <p>Paste your Cloudflare Worker address and the passphrase you saved as TUTOR_PASS. Your API key stays in the Worker, never here.</p>
-          <label>Worker address<input id="wkUrl" type="url" placeholder="https://practice-room-tutor.yourname.workers.dev" autocomplete="off"></label>
-          <label>Passphrase<input id="wkPass" type="password" autocomplete="off"></label>
-          <div class="row"><button type="button" class="btn" id="wkSave">Save and test</button><button type="button" class="btn ghost" id="wkForget">Disconnect</button></div>
-          <p id="wkStat" aria-live="polite"></p></details>
-        <form class="tform" id="tForm"><button type="button" class="tmic" id="tMic" aria-pressed="false" aria-label="Speak a question or command" title="Speak">🎙</button><input id="tIn" type="text" placeholder="Ask me anything about music, or say a command" autocomplete="off" aria-label="Ask your tutor or type a command"><button class="btn" id="tAsk" type="submit">Ask</button><button class="btn ghost" type="button" id="tStop" hidden>Stop</button></form>
-        <div class="row" style="gap:6px 14px"><label class="chk" style="min-height:32px;font-size:14px"><input type="checkbox" id="coachChk" checked> Coach me after each run</label><details class="thelp"><summary>Commands</summary><p class="note">Say or type: start session, tempo 80 (BPM), 7/8, triplets, swing, next step, show me, my turn, next lesson, play, pause, restart, next, back, slower, faster, tempo 80, loop on, loop off, wait for me, click on, guitar room, piano room, show fingers, show notes, open ode to joy. Spanish works too: toca, pausa, más lento, más rápido. Commands run in the app and do not use your Claude plan.</p></details></div>
+        <div class="tlog" id="tLog" hidden></div>
+        <p class="lab" style="margin:10px 0 4px">Type a command</p>
+        <form class="tform" id="tForm"><input id="tIn" type="text" placeholder="tempo 80, next step, show me, 7/8, show all" autocomplete="off" aria-label="Type a command"><button class="btn" id="tAsk" type="submit">Go</button><button class="btn ghost" type="button" id="tStop" hidden>Stop</button></form>
+        <div class="row" style="gap:6px 14px"><input type="checkbox" id="coachChk" hidden><details class="thelp"><summary>Commands</summary><p class="note">Type: start session, tempo 80 (BPM), 7/8, triplets, swing, next step, show me, my turn, next lesson, play, pause, restart, next, back, slower, faster, tempo 80, loop on, loop off, wait for me, click on, guitar room, piano room, show fingers, show notes, open ode to joy. Spanish works too: toca, pausa, más lento, más rápido. Commands run in the app and do not use your Claude plan.</p></details></div>
         <p class="note" id="tNote" aria-live="polite"></p>
       </div>
       <div class="side">
@@ -1291,8 +1286,8 @@ function renderSession(){const box=$('#sess');if(!box)return;
   box.classList.remove('song');$('#sCtl').hidden=false;$('#sBarW').hidden=false;const les=CUR.les,d=lessonData(les),stg=les.stage;
   $('#sHead').textContent=`Stage ${stg.n} · Lesson ${les.id}${doneSet.has(les.id)?' · done ✓':''}`;$('#sTitle').textContent=les.title;
   const back=$('#sBack'),show=$('#sShow'),tryb=$('#sTry'),next=$('#sNext');
-  if(!d){$('#stepN').textContent='';$('#sBar').style.width='0%';$('#sStepT').textContent='Not written yet';$('#cap').textContent=`This lesson will cover: ${les.brief} Your tutor writes it for you, with animations, quizzes and practice, following your program and your books (${les.books}).`;$('#sNow').textContent='';
-    $('#sQuiz').innerHTML=TT.sample?'<button type="button" class="btn" id="sGen">Build this lesson with my tutor</button>':'<p class="note">Building lessons needs the tutor, which works inside claude.ai.</p>';back.hidden=show.hidden=tryb.hidden=next.hidden=true;return}
+  if(!d){$('#stepN').textContent='';$('#sBar').style.width='0%';$('#sStepT').textContent='Not written yet';$('#cap').textContent=`This lesson will cover: ${les.brief} Ask Claude in your MUSIK0 project to write it, and it will be added here, following your program and your books (${les.books}).`;$('#sNow').textContent='';
+    $('#sQuiz').innerHTML='';back.hidden=show.hidden=tryb.hidden=next.hidden=true;return}
   const n=d.steps.length,i=CUR.i;$('#stepN').textContent=i<n?`Step ${i+1} of ${n}`:'Complete';$('#sBar').style.width=`${Math.round(Math.min(i,n)/n*100)}%`;back.hidden=false;back.disabled=i===0;
   if(i>=n){$('#sStepT').textContent='Lesson complete ✓';$('#cap').textContent=`${d.goal||''} ${CUR.qs?`Questions: ${CUR.score} of ${CUR.qs} right.`:''} Read next: ${les.books}.`;$('#sNow').textContent='';const nx=CL[CL.indexOf(les)+1];
     $('#sQuiz').innerHTML=(nx?`<button type="button" class="btn" id="sNextLes">Next lesson: ${esc(nx.id+' '+nx.title)}</button> `:'')+'<button type="button" class="btn ghost" id="sRedo">Repeat this lesson</button>';show.hidden=tryb.hidden=next.hidden=true;return}
@@ -1354,7 +1349,7 @@ const TT={turns:[],busy:false,ctl:null,log:[],sample:null,lastSay:0};
 function saveChat(){try{store.set('pr-chat',TT.turns.slice(-24).map(t=>({role:t.role,content:String(t.content).slice(0,4000)})))}catch(e){}}
 function loadChat(){const c=store.get('pr-chat',[]);if(!Array.isArray(c)||!c.length)return;TT.turns=c;const L=$('#tLog');if(!L)return;c.slice(-8).forEach(t=>{const d=document.createElement('div');d.className='msg '+(t.role==='user'?'me':'tu');d.textContent=t.role==='user'?String(t.content).replace(/^[\s\S]*My message: /,''):t.content;L.append(d)});L.scrollTop=L.scrollHeight}
 function ttsOn(){return $('#ttsChk').checked&&('speechSynthesis' in window)}
-function say(t){if(!ttsOn())return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/[*_#`>]/g,''));u.lang='en-US';speechSynthesis.speak(u)}catch(e){}}
+function say(t){return;/* spoken voice removed at his request */try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/[*_#`>]/g,''));u.lang='en-US';speechSynthesis.speak(u)}catch(e){}}
 function tMsg(who,text){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;const L=$('#tLog');L.append(d);L.scrollTop=L.scrollHeight;return d}
 function noteTxt(n,fl){let t=nm(n.m,fl)+oct(n.m);if(n.s&&S.view==='guitar')t+=` (string ${n.s} ${n.f?'fret '+n.f+', finger '+n.lf:'open'})`;if(n.fi&&S.view==='piano')t+=` (right-hand finger ${n.fi})`;return t}
 function tutorCtx(){const L=S.L,k=L.key,fl=flats(k),i=evAt(S.beat),e=L.ev[Math.max(0,i)],caps=L.ev.map((x,j)=>x.cap?j:-1).filter(j=>j>=0);let ci=-1;for(let j=Math.max(0,i);j>=0;j--)if(L.ev[j].cap){ci=j;break}
@@ -1378,13 +1373,11 @@ async function tAsk(text,label,opt={}){if(TT.busy){$('#tNote').textContent='Your
   catch(e){TT.turns.pop();out.textContent=e&&e.text?e.text:'';if(!out.textContent)out.remove();const c=e&&e.code;
     $('#tNote').textContent=c==='cancelled'?'':c==='not_granted'||c==='sampling_disabled'||c==='not_declared'?'Practice Room is not allowed to ask Claude right now. Reload the page and choose Allow when asked.':c==='rate_limited'?'Too many questions at once, or your Claude usage limit is reached. Try again later.':c==='refused'?'Claude could not answer that. Try asking it another way.':c==='session_expired'?'Sign in to claude.ai again, then ask.':c==='bad_pass'?'Your tutor passphrase is wrong. Open Connect my own tutor and save it again.':c==='network'?'Could not reach your tutor server. Check your internet connection.':c==='worker'?'Your tutor server said: '+(e.message||'error')+'. If it mentions credit or billing, add credit at platform.claude.com.':'The tutor could not answer just now. Press Ask again.'}
   finally{TT.busy=false;$('#tStop').hidden=true}}
-$('#ttsChk').checked=store.get('pr-tts',true);$('#ttsChk').addEventListener('change',e=>{store.set('pr-tts',e.target.checked);if(!e.target.checked)try{speechSynthesis.cancel()}catch(x){}});
+$('#ttsChk').checked=store.get('pr-tts2',false);$('#ttsChk').addEventListener('change',e=>{store.set('pr-tts2',e.target.checked);if(!e.target.checked)try{speechSynthesis.cancel()}catch(x){}});
 const TQ={explain:['Explain this step','Explain the step I am on right now: the idea behind it, which fingers to use, what to listen for, and which chapter of my books to read.'],check:['How did I do?','Look at what I played and tell me how I did: what was right, what was wrong, and the one thing to fix next.'],quiz:['Quiz me','Quiz me with one short question about what I am learning at my stage. Wait for my answer, then tell me if I was right or wrong and why.'],next:["What's next?",'Based on where I am in the course, what should I do next? Name the course lesson or step, what to practise, the tempo, and a reading from my books.']};
-$('#tNew').addEventListener('click',()=>{TT.turns=[];saveChat();$('#tLog').innerHTML='';tMsg('tu','New conversation. Ask me anything about music.')});
-$('#tQuick').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(b){const q=TQ[b.dataset.q];tAsk(q[1],q[0])}});
+
 $('#tStop').addEventListener('click',()=>{TT.ctl&&TT.ctl.abort();try{speechSynthesis.cancel()}catch(x){}});
 tMsg('tu','Hi Captain Flores. I am your tutor. Pick a lesson from the course and press Next, or say start session. Ask me anything along the way, or give a command like play, slower or piano room. Turn on Wait for me and I mark every note right or wrong, and coach you after each run.');
-loadChat();
 /* ===== route B: outside claude.ai the tutor asks his own Cloudflare Worker, which holds the API key ===== */
 function workerSample(url,pass){
   const call=async(msgs,o={})=>{const m=msgs.slice();let system='';if(m[0]&&m[0].role==='user'&&m[0].content===RULES){system=RULES;m.shift()}
@@ -1397,16 +1390,7 @@ function workerSample(url,pass){
   return call}
 function tutorOff(){TT.why='The tutor talks to Claude inside claude.ai. To use it here too, connect your own tutor server below (route B in your App Launch Guide).';$('#tNote').textContent=TT.why;$$('#tQuick button').forEach(b=>b.disabled=true);const w=$('#wkBox');if(w)w.hidden=false}
 function tutorOn(label){$$('#tQuick button').forEach(b=>b.disabled=false);TT.why='';$('#tNote').textContent=label||'';const w=$('#wkBox');if(w)w.hidden=true}
-(async()=>{let s=null;try{s=window.claude&&typeof window.claude.use==='function'?await window.claude.use('sample'):null}catch(e){s=null}
-  if(s){TT.sample=s;return}
-  const url=store.get('pr-wk-url',''),pass=store.get('pr-wk-pass','');
-  if(url&&pass){TT.sample=workerSample(url,pass);tutorOn('Tutor connected through your own server.');const w=$('#wkBox');if(w){w.hidden=false;w.open=false}}else tutorOff()})();
-$('#wkSave').addEventListener('click',async()=>{const url=$('#wkUrl').value.trim().replace(/\/+$/,''),pass=$('#wkPass').value;const st=$('#wkStat');
-  if(!/^https:\/\/.+/.test(url)||!pass){st.textContent='Enter the Worker address (starts with https://) and your passphrase.';return}
-  st.textContent='Testing…';const s=workerSample(url,pass);
-  try{const r=await s([{role:'user',content:'Reply with just the word: ready'}]);store.set('pr-wk-url',url);store.set('pr-wk-pass',pass);TT.sample=s;tutorOn('Tutor connected through your own server.');st.textContent='Connected ✓ ('+r.text.trim().slice(0,20)+')';toast('✓ Tutor connected')}
-  catch(e){st.textContent=e.code==='bad_pass'?'Wrong passphrase. Use the same one you saved as TUTOR_PASS.':e.code==='network'?'Cannot reach that address. Check the Worker address.':'Error: '+(e.message||e.code)}});
-$('#wkForget').addEventListener('click',()=>{store.set('pr-wk-url','');store.set('pr-wk-pass','');$('#wkUrl').value='';$('#wkPass').value='';$('#wkStat').textContent='Disconnected.';if(!(window.claude&&window.claude.use)){TT.sample=null;tutorOff()}});
+TT.sample=null;/* the in-app tutor was removed at his request: he asks Claude in his MUSIK0 project instead */
 
 /* ===== metronome: time signatures, groupings, subdivisions, accents ===== */
 S.countIn=store.get('pr-count',true);
@@ -1501,16 +1485,16 @@ function cleanSpoken(t){t=words2num(t);let p;do{p=t;t=t.replace(FILL,'').trim()}
 function runCommand(raw){let t=norm(raw);const t2=cleanSpoken(t);if(t2&&t2!==t&&tryCmd(raw,t2))return true;return tryCmd(raw,t)}
 function tryCmd(raw,t){if(!t||t.split(' ').length>7)return false;for(const[re,fn]of CMDS){const m=t.match(re);if(m){const r=fn(m);if(r==null)continue;tMsg('cmd',`${raw} → ${r}`);toast('✓ '+r);return true}}return false}
 function toast(t,bad){let el=$('#cmdToast');if(!el){el=document.createElement('div');el.id='cmdToast';el.setAttribute('role','status');document.body.append(el)}el.textContent=t;el.className=bad?'show bad':'show';clearTimeout(toast.t);toast.t=setTimeout(()=>el.className='',2600)}
-function handleInput(t){t=String(t).trim();if(!t)return;$('#tIn').value='';if(runCommand(t))return;if(!TT.sample){tMsg('cmd',`I heard "${t.replace(/[<&]/g,'')}" but that is not a command I know. Try: start session, next step, show me, my turn, play, pause, tempo 80, slower, faster, 7/8, triplets, show all, guitar room, piano room.`);toast(`Not a command: "${t}"`,true);return}tAsk(t)}
+function handleInput(t){t=String(t).trim();if(!t)return;$('#tIn').value='';if(runCommand(t))return;if(true){tMsg('cmd',`I heard "${t.replace(/[<&]/g,'')}" but that is not a command I know. Try: start session, next step, show me, my turn, play, pause, tempo 80, slower, faster, 7/8, triplets, show all, guitar room, piano room.`);toast(`Not a command: "${t}"`,true);return}tAsk(t)}
 $('#tForm').addEventListener('submit',e=>{e.preventDefault();handleInput($('#tIn').value)},true);
 let REC=null;
 function micTip(){$('#tNote').textContent='Voice input is blocked inside this preview. Tap the text box and use your keyboard’s microphone instead: on iPhone or Android tap the mic key, on a Mac press Fn twice, on Windows press Windows + H. Spoken commands and questions then work the same way.'}
-$('#tMic').addEventListener('click',()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(REC){try{REC.stop()}catch(e){}return}if(!SR){micTip();return}
+if($('#tMic'))$('#tMic').addEventListener('click',()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(REC){try{REC.stop()}catch(e){}return}if(!SR){micTip();return}
   try{const r=new SR();REC=r;r.lang=navigator.language&&navigator.language.startsWith('es')?'es-MX':'en-US';r.interimResults=true;r.maxAlternatives=1;let fin='';
     let last='',quiet=null;r.onresult=e=>{let t='';for(const x of e.results)t+=x[0].transcript;$('#tIn').value=t;last=t;if(e.results[e.results.length-1].isFinal)fin=t;clearTimeout(quiet);quiet=setTimeout(()=>{try{r.stop()}catch(_){}},1200)};
     r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture')micTip()};
     r.onend=()=>{clearTimeout(quiet);REC=null;$('#tMic').setAttribute('aria-pressed','false');const said=(fin||last).trim();if(said)handleInput(said);else $('#tNote').textContent='I did not catch that. Tap the mic and speak again.'};
-    r.start();$('#tMic').setAttribute('aria-pressed','true');$('#tNote').textContent='Listening. Speak a question or a command.'}catch(e){REC=null;micTip()}});
+    r.start();$('#tMic').setAttribute('aria-pressed','true');$('#tNote').textContent='Listening. Say a command.'}catch(e){REC=null;micTip()}});
 /* coach after each run (Wait for me on) */
 TT.coachFrom=0;
 function runEnded(){if(courseRunEnded())return;if(!$('#coachChk').checked||!S.wait||!TT.sample||TT.busy)return;const checked=TT.log.slice(TT.coachFrom).filter(x=>x.exp);if(checked.length<4)return;TT.coachFrom=TT.log.length;
